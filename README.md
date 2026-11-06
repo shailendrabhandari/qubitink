@@ -28,3 +28,7 @@ MIT.
 ## Quantum wave-packet animation
 
 [Quantum wave-packet animation and mathematics](quantum_wavepacket/README.md)
+
+## Video series (ManimGL)
+
+[Narrated quantum computing videos following Nielsen & Chuang](series/README.md)

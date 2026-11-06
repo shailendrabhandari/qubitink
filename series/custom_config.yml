@@ -1,0 +1,6 @@
+# ManimGL settings, read from the directory make.sh runs in (series/).
+tex:
+  template: "basic"        # avoids dsfont.sty; needs only amsmath/amssymb/xcolor/babel
+camera:
+  fps: 25
+  background_color: "#0B0D13"

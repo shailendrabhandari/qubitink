@@ -1,0 +1,7 @@
+# generated per episode
+episodes/*/audio/
+episodes/*/build/
+render*.log
+nohup.out
+__pycache__/
+*.mp3

@@ -113,3 +113,17 @@ Full narration, generated from `narration.py` (edit there, not here). Each numbe
 6. Here is a small example. This four by four matrix is the two-qubit quantum Fourier transform. The general two-level method could need six pieces, but four gates do the job: a Hadamard, a controlled phase, another Hadamard, and a swap.
 7. So which structured transformations matter most? One answer goes back to Richard Feynman: the time evolution of physical systems.
 8. For many physical systems, a quantum computer can simulate this evolution efficiently, while the best known classical methods need resources that grow exponentially. That is the subject of the next video: quantum simulation.
+
+## Reel (vertical 1080×1920, ~95 s, captions burned in)
+*10 beats · 208 words*
+
+1. Can just three quantum gates build any quantum computation? Let's see why the answer is yes.
+2. Every quantum program is one giant unitary matrix. For only three qubits, that is sixty-four complex numbers.
+3. Step one: a single qubit. Every single-qubit gate is a rotation of the Bloch sphere, and rotations about just two axes can build any of them.
+4. The Hadamard, for example, is a half turn about z, followed by a quarter turn about y.
+5. Step two: add one entangling gate, the C-NOT. Together with single-qubit gates, it builds any multi-qubit operation exactly.
+6. Step three: a finite toolbox. Real hardware cannot tune angles perfectly, so we keep only the Hadamard and the T gate, and search for the best short sequence.
+7. The target: a one-radian turn about y. Five gates get within zero point two eight. Nineteen gates: zero point zero seven. Thirty-eight gates: within zero point zero zero nine.
+8. So H, T and C-NOT can approximate any quantum computation, as closely as we like.
+9. But universal is not the same as efficient. Most operations need exponentially many gates. Finding the ones with short circuits is what quantum algorithms are about.
+10. The full explanation is in Qubit Ink, video nine, on YouTube. Follow Qubit Ink for more.

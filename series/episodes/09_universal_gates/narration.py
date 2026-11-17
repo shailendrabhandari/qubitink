@@ -294,4 +294,33 @@ BEATS = {
         "the best known classical methods need resources that grow exponentially. "
         "That is the subject of the next video: quantum simulation.",
     ],
+
+    # ------------------------------------------------------------------ Reel (vertical, ~100 s)
+    "reel": [
+        "Can just three quantum gates build any quantum computation? Let's see why the answer is yes.",
+
+        "Every quantum program is one giant unitary matrix. For only three qubits, that is sixty-four "
+        "complex numbers.",
+
+        "Step one: a single qubit. Every single-qubit gate is a rotation of the Bloch sphere, and rotations "
+        "about just two axes can build any of them.",
+
+        "The Hadamard, for example, is a half turn about z, followed by a quarter turn about y.",
+
+        "Step two: add one entangling gate, the C-NOT. Together with single-qubit gates, it builds any "
+        "multi-qubit operation exactly.",
+
+        "Step three: a finite toolbox. Real hardware cannot tune angles perfectly, so we keep only "
+        "the Hadamard and the T gate, and search for the best short sequence.",
+
+        "The target: a one-radian turn about y. Five gates get within zero point two eight. Nineteen "
+        "gates: zero point zero seven. Thirty-eight gates: within zero point zero zero nine.",
+
+        "So H, T and C-NOT can approximate any quantum computation, as closely as we like.",
+
+        "But universal is not the same as efficient. Most operations need exponentially many gates. "
+        "Finding the ones with short circuits is what quantum algorithms are about.",
+
+        "The full explanation is in Qubit Ink, video nine, on YouTube. Follow Qubit Ink for more.",
+    ],
 }

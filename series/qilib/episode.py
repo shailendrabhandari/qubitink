@@ -1,6 +1,6 @@
 """Load an episode folder: its episode.py (scene list) and narration.py (spoken beats).
 
-    python -m qilib.episode episodes/09_universal_gates     # prints "file scene" per render job
+    python -m qilib.episode episodes/09_universal_gates [main|reel]   # prints "file scene" per render job
 """
 import importlib.util
 import os
@@ -29,15 +29,26 @@ def load_beats(folder):
     return beats
 
 
-def jobs(folder):
-    """(scene file, scene class) pairs in render order, outro last."""
+def jobs(folder, kind="main"):
+    """(scene file, scene class) pairs in render order. kind="main": SCENES (+ outro); kind="reel": REEL."""
     ep = load_episode(folder)
+    if kind == "reel":
+        return [(os.path.join(folder, f), s) for f, s in getattr(ep, "REEL", [])]
     out = [(os.path.join(folder, f), s) for f, s in ep.SCENES]
     if getattr(ep, "OUTRO", False):
         out.append((os.path.join(SERIES_ROOT, "qilib", "outro.py"), "QubitInkOutro"))
     return out
 
 
+def thumbs(folder):
+    """(file, scene, resolution) for the episode's cover images."""
+    return [(os.path.join(folder, f), s, r) for f, s, r in getattr(load_episode(folder), "THUMBS", [])]
+
+
 if __name__ == "__main__":
-    for f, s in jobs(os.path.abspath(sys.argv[1])):
-        print(f, s)
+    folder, kind = os.path.abspath(sys.argv[1]), (sys.argv[2] if len(sys.argv) > 2 else "main")
+    if kind == "music":
+        print(int(bool(getattr(load_episode(folder), "MUSIC", False))))
+    else:
+        for row in (thumbs(folder) if kind == "thumb" else jobs(folder, kind)):
+            print(*row)

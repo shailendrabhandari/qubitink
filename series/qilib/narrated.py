@@ -32,6 +32,9 @@ class Beat:
         self.t0 = self.scene.get_time()
         if self.path:
             self.scene.add_sound(self.path)
+        self.cap = self.scene._caption(self.text, self.duration) if self.scene.CAPTIONS else None
+        if self.cap is not None:
+            self.scene.add(self.cap)
         self.scene._cues.append({"index": self.index, "start": round(self.t0, 3),
                                  "end": round(self.t0 + self.duration, 3), "text": self.text})
         return self
@@ -48,11 +51,48 @@ class Beat:
             self.scene.wait(remaining)
         elif remaining < -0.3:
             print(f"  [narration] beat {self.index} animations overran the audio by {-remaining:.1f}s")
+        if self.cap is not None:
+            self.scene.remove(self.cap)
         return False
 
 
 class NarratedScene(Scene):
     AUDIO_KEY: str = ""
+    CAPTIONS = False          # burned-in subtitles (reels: most people watch muted)
+    CAPTION_Y = -2.3          # screen y of the caption line
+    CAPTION_SIZE = 24
+    CAPTION_WIDTH = 4.0       # max caption width (screen units)
+    CAPTION_WORDS = 6         # words per caption chunk
+
+    def _caption(self, text, duration):
+        """Chunks of the beat text shown one after another, timed by word count."""
+        from manimlib import BLACK, WHITE, Text, VGroup
+        words = text.split()
+        chunks = [words[i:i + self.CAPTION_WORDS] for i in range(0, len(words), self.CAPTION_WORDS)]
+        if len(chunks) > 1 and len(chunks[-1]) <= 2:      # avoid a dangling one-word chunk
+            chunks[-2] += chunks.pop()
+        group = VGroup()
+        for c in chunks:
+            t = Text(" ".join(c), font="DejaVu Sans", font_size=self.CAPTION_SIZE).set_color(WHITE)
+            t.set_max_width(self.CAPTION_WIDTH).set_backstroke(BLACK, 8)
+            t.move_to([0, self.CAPTION_Y, 0])
+            group.add(t)
+        group.fix_in_frame()
+        ends, acc = [], 0
+        for c in chunks:
+            acc += len(c)
+            ends.append(duration * acc / len(words))
+        clock = {"t": 0.0}
+
+        def show(m, dt=0.0):
+            clock["t"] += dt
+            k = next((i for i, e in enumerate(ends) if clock["t"] < e), None)
+            for i, sub in enumerate(m):
+                sub.set_opacity(1.0 if i == k else 0.0)
+
+        show(group)
+        group.add_updater(show)
+        return group
 
     def setup(self):
         super().setup()

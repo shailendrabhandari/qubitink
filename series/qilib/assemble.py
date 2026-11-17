@@ -1,7 +1,7 @@
 """Join an episode's rendered scenes into one video + .srt subtitles.
 
-    python -m qilib.assemble episodes/09_universal_gates
-Output: <episode>/build/final/<episode>.mp4 and .srt
+    python -m qilib.assemble episodes/09_universal_gates [main|reel]
+Output: <episode>/build/final/<episode>[_reel].mp4 and .srt
 """
 import json
 import os
@@ -26,13 +26,13 @@ def srt_time(t):
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
-def main(ep):
+def main(ep, kind="main"):
     ep = os.path.abspath(ep)
-    build, name = os.path.join(ep, "build"), os.path.basename(ep)
+    build, name = os.path.join(ep, "build"), os.path.basename(ep) + ("_reel" if kind == "reel" else "")
     final = os.path.join(build, "final")
     os.makedirs(final, exist_ok=True)
     parts, srt, offset, n = [], [], 0.0, 1
-    for _, scene in jobs(ep):
+    for _, scene in jobs(ep, kind):
         src = os.path.join(build, f"{scene}.mp4")
         if not os.path.exists(src):
             sys.exit(f"missing {src}: render it first")
@@ -65,4 +65,4 @@ def main(ep):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "main")

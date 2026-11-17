@@ -8,4 +8,6 @@ SCENES = [
     ("scenes.py", "E01_Intro"),
 ]
 
+MUSIC = True    # ambient background music under the narration (qilib/music.py)
+
 OUTRO = True    # adds the shared "Thanks for watching Qubit Ink" end card (qilib/outro.py)

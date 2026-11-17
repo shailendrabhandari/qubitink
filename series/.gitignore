@@ -5,3 +5,8 @@ render*.log
 nohup.out
 __pycache__/
 *.mp3
+*.log
+shorts/*/build/
+shorts/*/videos/
+*.mp4
+*.wav

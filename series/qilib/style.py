@@ -87,8 +87,8 @@ def build_circuit(n, ops, step=1.05, gap=0.95, pad=0.55, labels=None, out_labels
     cols = [c if isinstance(c, list) else [c] for c in ops]
     length = pad * 2 + step * max(len(cols) - 1, 0)
     ys = [(n - 1) / 2 * gap - k * gap for k in range(n)]
-    wires = VGroup(*[Line(LEFT * length / 2 + UP * y, RIGHT * length / 2 + UP * y).set_stroke(WIRE, 2) for y in ys])
     gates = VGroup()
+    boxes = {k: [] for k in range(n)}   # x-extent of boxes per wire: wires are drawn around them
     for j, col in enumerate(cols):
         x = -length / 2 + pad + j * step
         for op in col:
@@ -96,6 +96,7 @@ def build_circuit(n, ops, step=1.05, gap=0.95, pad=0.55, labels=None, out_labels
             if kind == "g":
                 g = gate_box(op[2], font_size=font_size).move_to([x, ys[op[1]], 0])
                 gates.add(g)
+                boxes[op[1]].append((g.get_left()[0], g.get_right()[0]))
             elif kind == "swap":
                 a, b2 = op[1], op[2]
                 parts = VGroup(Line([x, ys[a], 0], [x, ys[b2], 0]).set_stroke(WHITE, 2.5))
@@ -125,8 +126,28 @@ def build_circuit(n, ops, step=1.05, gap=0.95, pad=0.55, labels=None, out_labels
                     plus = VGroup(Line(c.get_top(), c.get_bottom()), Line(c.get_left(), c.get_right())).set_stroke(WHITE, 2.5)
                     parts.add(c, plus)
                 else:
-                    parts.add(gate_box(label, font_size=font_size).move_to([x, ys[target], 0]))
+                    gb = gate_box(label, font_size=font_size).move_to([x, ys[target], 0])
+                    yt, h2, cy = ys[target], gb.get_height() / 2, [ys[w] for w in controls]
+                    vl = VGroup()          # control line stops at the box (strokes can draw over fills)
+                    if max(cy) > yt:
+                        vl.add(Line([x, yt + h2, 0], [x, max(cy), 0]))
+                    if min(cy) < yt:
+                        vl.add(Line([x, min(cy), 0], [x, yt - h2, 0]))
+                    parts.submobjects[0] = vl.set_stroke(WHITE, 2.5)
+                    parts.add(gb)
+                    boxes[target].append((gb.get_left()[0], gb.get_right()[0]))
                 gates.add(parts)
+    # wires as segments that stop at gate boxes (a 3D-oriented camera draws strokes over fills)
+    wires = VGroup()
+    for k, y in enumerate(ys):
+        cuts, segs, x0 = sorted(boxes[k]), VGroup(), -length / 2
+        for lo, hi in cuts:
+            if lo > x0:
+                segs.add(Line([x0, y, 0], [lo, y, 0]))
+            x0 = max(x0, hi)
+        if x0 < length / 2:
+            segs.add(Line([x0, y, 0], [length / 2, y, 0]))
+        wires.add(segs.set_stroke(WIRE, 2))
     circ = VGroup(wires, gates)
     if labels:
         circ.add(VGroup(*[Tex(l, font_size=font_size).next_to(w, LEFT, buff=0.2) for l, w in zip(labels, wires)]))
@@ -157,8 +178,8 @@ def arrow3d(start, end, color, width=0.05, tip_len=0.28, tip_r=0.11):
 class Bloch:
     """Bloch sphere centred at `center`, radius r."""
 
-    def __init__(self, frame, center=ORIGIN, r=2.0):
-        self.frame, self.c, self.r = frame, np.array(center, float), r
+    def __init__(self, frame, center=ORIGIN, r=2.0, label_size=34):
+        self.frame, self.c, self.r, self.ls = frame, np.array(center, float), r, label_size
         sphere = Sphere(radius=r, resolution=(61, 31)).set_color(BLUE_E, opacity=0.10)
         sphere.set_shading(0.25, 0.15, 0.0)
         sphere.deactivate_depth_test()       # never hide the arrows inside the sphere
@@ -171,8 +192,8 @@ class Bloch:
         ])
         self.body = Group(sphere, mesh, equator, meridian, axes).shift(self.c)
         self.labels = Group(
-            self.label(r"|0\rangle", r * OUT, screen=(-0.45, 0.25)),
-            self.label(r"|1\rangle", -r * OUT, screen=(-0.45, -0.25)),
+            self.label(r"|0\rangle", r * OUT, screen=(-0.22 * r, 0.12 * r)),
+            self.label(r"|1\rangle", -r * OUT, screen=(-0.22 * r, -0.12 * r)),
             self.label(r"x", 1.38 * r * RIGHT, color=X_COL),
             self.label(r"y", 1.38 * r * UP, color=Y_COL),
             self.label(r"z", 1.38 * r * OUT, color=Z_COL),
@@ -188,8 +209,8 @@ class Bloch:
         R = self.frame.get_orientation().as_matrix()
         return dx * R[:, 0] + dy * R[:, 1]
 
-    def label(self, tex, offset, color=WHITE, size=34, screen=(0, 0)):
-        m = Tex(tex, font_size=size).set_color(color)
+    def label(self, tex, offset, color=WHITE, size=None, screen=(0, 0)):
+        m = Tex(tex, font_size=size or self.ls).set_color(color)
         face_camera(m, self.frame)
         m.move_to(self.c + np.array(offset, float) + self.screen_vec(*screen))
         return m

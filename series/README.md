@@ -8,6 +8,7 @@ Animations: [ManimGL](https://github.com/3b1b/manim) 1.7.2 · Voice: [edge-tts](
 |---|---------|------|
 | 09 | [Universal Quantum Gates](episodes/09_universal_gates/SCRIPT.md) | §4.5–4.6 |
 | 10 | [Quantum Simulation](episodes/10_quantum_simulation/SCRIPT.md) | §4.7 |
+| 11 | [The Quantum Fourier Transform](episodes/11_qft/SCRIPT.md) | Ch. 5 |
 
 ## Quick start (Ubuntu)
 

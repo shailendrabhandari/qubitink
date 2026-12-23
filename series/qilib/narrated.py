@@ -18,6 +18,7 @@ import os
 from manimlib import Scene
 
 from . import episode_dir
+from . import glfix  # noqa: F401  (keeps frames from being saved black on some machines)
 from .episode import load_beats
 
 PAUSE = 0.45          # silence after every beat (s)
